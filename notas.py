@@ -7,6 +7,8 @@ def media(notas):
 
     Si la lista está vacía lanza ValueError.
     """
+    if not notas:
+        raise ValueError("La lista de notas está vacía")
     return round(sum(notas) / len(notas), 2)
 
 
@@ -25,7 +27,7 @@ def califica(nota):
         return "Notable"
     if nota >= 6:
         return "Bien"
-    if nota > 5:
+    if nota >= 5:
         return "Suficiente"
     return "Insuficiente"
 
@@ -45,5 +47,5 @@ def anadir_alumno(con, nombre, nota):
 
 def buscar_alumno(con, nombre):
     """Devuelve las filas (id, nombre, nota) de los alumnos con ese nombre exacto."""
-    consulta = f"SELECT id, nombre, nota FROM alumnos WHERE nombre = '{nombre}'"
-    return con.execute(consulta).fetchall()
+    consulta = "SELECT id, nombre, nota FROM alumnos WHERE nombre = ?"
+    return con.execute(consulta, (nombre,)).fetchall()
