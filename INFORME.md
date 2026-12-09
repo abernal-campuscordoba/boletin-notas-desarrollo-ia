@@ -17,9 +17,9 @@ Nombre: ______________________   Fecha: ____________
 ## 2. Errores y vulnerabilidades encontrados (CE b)
 | Nº | Dónde (archivo y función) | Qué pasa | Cómo lo detecté (test, revisión) | Corrección |
 |----|---------------------------|----------|----------------------------------|------------|
-| 1  |                           |          |                                  |            |
-| 2  |                           |          |                                  |            |
-| 3  |                           |          |                                  |            |
+| 1  | `notas.py` · `media()` (línea 10) | Con la lista vacía divide entre cero y lanza `ZeroDivisionError`; el README exige `ValueError`. | Test `test_media_lista_vacia_lanza_value_error[lista_vacia]` y revisión del código. | Validar antes de calcular: `if not notas: raise ValueError("La lista de notas está vacía")`. |
+| 2  | `notas.py` · `califica()` (línea 28) | Usa `nota > 5`, por lo que `califica(5)` devuelve `"Insuficiente"` en vez de `"Suficiente"` (el tramo es 5–5.99). | Test `test_calificacion_por_tramos[cinco]`. | Cambiar la condición a `if nota >= 5:`. |
+| 3  | `notas.py` · `buscar_alumno()` (líneas 48–49) | El nombre se interpola en el SQL con un f-string: permite inyección SQL (`' OR '1'='1` devuelve todos los alumnos) y rompe con apóstrofos (`O'Brien`). | Tests `test_inyeccion_sql_no_ejecuta_texto_del_usuario[...]` y `test_nombre_con_apostrofo_se_busca_como_texto[...]`. | Parametrizar la consulta: `WHERE nombre = ?` y `con.execute(consulta, (nombre,))`. |
 
 ## 3. Automatización (CE c)
 - Comando(s) creado(s) en `.opencode/commands/`: ____________________
