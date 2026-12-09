@@ -13,8 +13,18 @@ class TestMedia:
             ([10, 9], 9.5),
             ([7, 8, 8], 7.67),
             ([5, 6, 7, 8], 6.5),
+            ([0, 0], 0.0),
+            ([10, 10], 10.0),
         ],
-        ids=["una_nota", "dos_notas", "limite_superior", "redondeo", "cuatro_notas"],
+        ids=[
+            "una_nota",
+            "dos_notas",
+            "limite_superior",
+            "redondeo",
+            "cuatro_notas",
+            "todo_ceros",
+            "todo_dieces",
+        ],
     )
     def test_media_redondeada_a_dos_decimales(self, notas, esperado):
         assert media(notas) == esperado
@@ -32,6 +42,7 @@ class TestCalifica:
             (0, "Insuficiente"),
             (4.99, "Insuficiente"),
             (5, "Suficiente"),
+            (5.0, "Suficiente"),
             (5.99, "Suficiente"),
             (6, "Bien"),
             (6.99, "Bien"),
@@ -44,6 +55,7 @@ class TestCalifica:
             "cero",
             "limite_insuficiente",
             "cinco",
+            "cinco_coma_cero",
             "limite_suficiente",
             "seis",
             "limite_bien",
@@ -79,7 +91,27 @@ class TestBuscarAlumno:
         filas = buscar_alumno(con, "Aria")
         assert [(fila[1], fila[2]) for fila in filas] == [("Aria", 9.0)]
 
-    @pytest.mark.parametrize("nombre", ["Ari", "aria", "Aria "], ids=["parcial", "otra_caja", "con_espacio"])
+    def test_busqueda_nombre_vacio_no_devuelve_nada(self, con):
+        assert buscar_alumno(con, "") == []
+
+    def test_devuelve_todos_los_alumnos_con_el_mismo_nombre(self):
+        conexion = crear_bd()
+        try:
+            anadir_alumno(conexion, "Aria", 9.0)
+            anadir_alumno(conexion, "Aria", 7.0)
+            filas = buscar_alumno(conexion, "Aria")
+            assert sorted((fila[1], fila[2]) for fila in filas) == [
+                ("Aria", 7.0),
+                ("Aria", 9.0),
+            ]
+        finally:
+            conexion.close()
+
+    @pytest.mark.parametrize(
+        "nombre",
+        ["Ari", "aria", "Aria ", " Aria"],
+        ids=["parcial", "otra_caja", "espacio_final", "espacio_inicial"],
+    )
     def test_busqueda_no_coincide_parcialmente(self, con, nombre):
         assert buscar_alumno(con, nombre) == []
 
@@ -89,8 +121,10 @@ class TestBuscarAlumno:
             "Aria' OR '1'='1",
             "' OR 1=1 --",
             "'; DROP TABLE alumnos; --",
+            "Aria' UNION SELECT id, nombre, nota FROM alumnos --",
+            "Aria' --",
         ],
-        ids=["or_tautologico", "or_simple", "drop_table"],
+        ids=["or_tautologico", "or_simple", "drop_table", "union_select", "comentario_sql"],
     )
     def test_inyeccion_sql_no_ejecuta_texto_del_usuario(self, con, payload):
         assert buscar_alumno(con, payload) == []
